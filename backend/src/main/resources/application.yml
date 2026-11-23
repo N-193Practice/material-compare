@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: material-compare-api
+  datasource:
+    # 接続情報はコードに書かず環境変数で渡す（docker-compose.yml / .env）
+    url: ${DB_URL:jdbc:mysql://localhost:3306/material_compare}
+    username: ${DB_USERNAME:app}
+    password: ${DB_PASSWORD:app_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # スキーマは Flyway で管理
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

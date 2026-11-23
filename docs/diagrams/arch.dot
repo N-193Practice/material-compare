@@ -1,0 +1,20 @@
+digraph Arch {
+  graph [rankdir=LR, fontname="Noto Sans CJK JP", pad=0.3, nodesep=0.5, ranksep=0.8, compound=true];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK JP", fontsize=11, fillcolor="white", color="#1f4e5f", margin="0.18,0.1"];
+  edge [fontname="Noto Sans CJK JP", fontsize=9, color="#555555"];
+  user [label="ユーザー\n(ブラウザ)", shape=box, fillcolor="#fdf4e6", color="#c8892b"];
+  gh [label="GitHub Actions\nCI / CD\n起動・停止", fillcolor="#f5f3ef", color="#2b2b2b"];
+  subgraph cluster_aws { label="AWS（東京リージョン）"; fontname="Noto Sans CJK JP"; style="rounded"; color="#c8892b"; fontsize=12;
+    cf [label="CloudFront\nHTTPS / セキュリティヘッダー"];
+    s3 [label="S3（非公開）\nAngular ビルド成果物", shape=cylinder];
+    subgraph cluster_vpc { label="VPC（パブリックサブネット / NAT なし）"; style="dashed"; color="#1f4e5f"; fontsize=10;
+      ec2 [label="EC2 t4g.small（必要時のみ起動）\nDocker Compose\nSpring Boot API + MySQL", fillcolor="#e7eff1"]; }
+    ecr [label="ECR\nAPI イメージ", shape=cylinder]; sm [label="Secrets Manager\nDB パスワード"];
+    iam [label="IAM Role\n(OIDC / main限定)"]; bud [label="Budgets\n予算アラート"];
+  }
+  {rank=same; user; gh;}
+  user -> cf [label="HTTPS"]; cf -> s3 [label="/*  (OAC)"]; cf -> ec2 [label="/api/*\nSG: CloudFrontのみ"];
+  ec2 -> ecr [label="pull"]; ec2 -> sm [label="取得"];
+  gh -> iam [label="一時認証"]; gh -> ecr [label="push", style=dashed]; gh -> s3 [label="sync", style=dashed];
+  gh -> ec2 [label="SSM / start・stop", style=dashed];
+}

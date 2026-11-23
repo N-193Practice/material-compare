@@ -1,0 +1,39 @@
+digraph ER {
+  graph [rankdir=LR, fontname="Noto Sans CJK JP", bgcolor="white", pad=0.3, nodesep=0.6, ranksep=1.0];
+  node [shape=plaintext, fontname="Noto Sans CJK JP", fontsize=11];
+  edge [fontname="Noto Sans CJK JP", fontsize=9, color="#1f4e5f", arrowhead=crow, arrowtail=tee, dir=both];
+  manufacturers [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#8a8478">
+   <TR><TD BGCOLOR="#1f4e5f" COLSPAN="3"><FONT COLOR="white"><B>manufacturers（メーカー）</B></FONT></TD></TR>
+   <TR><TD BGCOLOR="#fdf4e6">PK</TD><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(100)</TD></TR></TABLE>>];
+  categories [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#8a8478">
+   <TR><TD BGCOLOR="#1f4e5f" COLSPAN="3"><FONT COLOR="white"><B>categories（カテゴリ）</B></FONT></TD></TR>
+   <TR><TD BGCOLOR="#fdf4e6">PK</TD><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(50)</TD></TR></TABLE>>];
+  materials [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#8a8478">
+   <TR><TD BGCOLOR="#1f4e5f" COLSPAN="3"><FONT COLOR="white"><B>materials（建材）</B></FONT></TD></TR>
+   <TR><TD BGCOLOR="#fdf4e6">PK</TD><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(200)</TD></TR>
+   <TR><TD BGCOLOR="#e7eff1">FK</TD><TD ALIGN="LEFT" PORT="mf">manufacturer_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD BGCOLOR="#e7eff1">FK</TD><TD ALIGN="LEFT" PORT="cf">category_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">price</TD><TD ALIGN="LEFT">INT</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">thermal_conductivity</TD><TD ALIGN="LEFT">DECIMAL(6,4)</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">fire_resistance</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">description</TD><TD ALIGN="LEFT">VARCHAR(1000)</TD></TR></TABLE>>];
+  users [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#8a8478" STYLE="dashed">
+   <TR><TD BGCOLOR="#6b6b6b" COLSPAN="3"><FONT COLOR="white"><B>users（ユーザー）※予定</B></FONT></TD></TR>
+   <TR><TD BGCOLOR="#fdf4e6">PK</TD><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD BGCOLOR="#f5f3ef">UK</TD><TD ALIGN="LEFT">email</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">password_hash</TD><TD ALIGN="LEFT">VARCHAR(100)</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">DATETIME</TD></TR></TABLE>>];
+  favorites [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#8a8478">
+   <TR><TD BGCOLOR="#6b6b6b" COLSPAN="3"><FONT COLOR="white"><B>favorites（お気に入り）※予定</B></FONT></TD></TR>
+   <TR><TD BGCOLOR="#fdf4e6">PK,FK</TD><TD ALIGN="LEFT">user_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD BGCOLOR="#fdf4e6">PK,FK</TD><TD ALIGN="LEFT">material_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+   <TR><TD></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">DATETIME</TD></TR></TABLE>>];
+  manufacturers -> materials [label=" 1 : N "];
+  categories -> materials [label=" 1 : N "];
+  users -> favorites [label=" 1 : N "];
+  materials -> favorites [label=" 1 : N "];
+  { rank=same; manufacturers; categories; users; }
+}

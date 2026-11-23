@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: Material Compare API
+  version: 0.1.0
+  description: 建材検索・比較アプリの API。エラーは RFC 9457 (application/problem+json) 形式。
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/materials:
+    get:
+      summary: 建材を検索する
+      security: []
+      parameters:
+        - { name: keyword, in: query, schema: { type: string, maxLength: 50 } }
+        - { name: categoryId, in: query, schema: { type: integer, format: int64 } }
+        - { name: minPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: 検索結果
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MaterialPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/materials/{id}:
+    get:
+      summary: 建材の詳細を取得する
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 建材
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Material' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  # ---- 以下 11/23 実装予定 ----
+  /api/auth/login:
+    post:
+      summary: ログイン（成功時に JWT を HttpOnly Cookie で発行）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '204': { description: ログイン成功（Set-Cookie で access_token を返す） }
+        '401': { description: 認証失敗（メールとパスワードどちらが誤りかは返さない） }
+  /api/favorites:
+    get:
+      summary: お気に入り一覧
+      responses:
+        '200':
+          description: お気に入りの建材
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Material' } }
+        '401': { description: 未ログイン }
+    post:
+      summary: お気に入り登録（X-XSRF-TOKEN ヘッダ必須）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [materialId]
+              properties:
+                materialId: { type: integer, format: int64 }
+      responses:
+        '201': { description: 登録済み }
+        '401': { description: 未ログイン }
+        '403': { description: CSRF トークン不正 }
+components:
+  securitySchemes:
+    cookieAuth: { type: apiKey, in: cookie, name: access_token }
+  schemas:
+    Material:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        manufacturerName: { type: string }
+        categoryName: { type: string }
+        price: { type: integer, description: 参考単価（円） }
+        thermalConductivity: { type: number, nullable: true }
+        fireResistance: { type: string, nullable: true }
+        description: { type: string }
+    MaterialPage:
+      type: object
+      properties:
+        content: { type: array, items: { $ref: '#/components/schemas/Material' } }
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+        number: { type: integer }
+        size: { type: integer }
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+  responses:
+    BadRequest:
+      description: 入力値エラー
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: 存在しない
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+security:
+  - cookieAuth: []

@@ -1,0 +1,20 @@
+<header class="app-header">
+  <div class="container header-inner">
+    <a routerLink="/" class="logo">
+      <span class="logo-mark" aria-hidden="true"></span>
+      Material Compare
+    </a>
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">建材検索</a>
+      <a routerLink="/compare" routerLinkActive="active">
+        比較
+        @if (compare.count() > 0) {
+          <span class="badge">{{ compare.count() }}</span>
+        }
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <router-outlet />
+</main>

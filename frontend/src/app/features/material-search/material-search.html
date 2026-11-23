@@ -1,0 +1,83 @@
+<h1 class="page-title">建材を探す</h1>
+<p class="page-lead">メーカーを横断して検索し、最大{{ maxCompare }}件まで並べて比較できます。</p>
+
+<div class="layout">
+  <aside class="panel filters">
+    <form [formGroup]="form" (ngSubmit)="search()" class="search-form">
+      <h2 class="panel-title">検索条件</h2>
+
+      <label class="field">
+        キーワード
+        <input type="text" formControlName="keyword" placeholder="例: 断熱材、せっこうボード" />
+      </label>
+      @if (form.controls.keyword.hasError('maxlength')) {
+        <p class="field-error" role="alert">キーワードは50文字以内で入力してください</p>
+      }
+
+      <div class="price-range">
+        <label class="field">
+          価格（下限）
+          <input type="number" formControlName="minPrice" min="0" placeholder="0" />
+        </label>
+        <span class="tilde" aria-hidden="true">〜</span>
+        <label class="field">
+          価格（上限）
+          <input type="number" formControlName="maxPrice" min="0" placeholder="上限なし" />
+        </label>
+      </div>
+      @if (form.controls.minPrice.hasError('min') || form.controls.maxPrice.hasError('min')) {
+        <p class="field-error" role="alert">価格は0以上で入力してください</p>
+      }
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">検索</button>
+    </form>
+  </aside>
+
+  <section class="results-area" aria-live="polite">
+    @if (error(); as message) {
+      <p class="alert" [class.alert-info]="apiStopped()" [class.alert-error]="!apiStopped()" role="alert">{{ message }}</p>
+    }
+
+    @if (loading()) {
+      <p class="state">検索中...</p>
+    } @else if (searched()) {
+      <p class="result-count">{{ total() }} 件</p>
+      <ul class="results">
+        @for (m of results(); track m.id) {
+          <li class="panel card">
+            <span class="chip">{{ m.categoryName }}</span>
+            <!-- テキスト補間（{{ }}）は Angular が自動エスケープするため XSS にならない。innerHTML は使わない -->
+            <h3 class="card-title">{{ m.name }}</h3>
+            <p class="maker">{{ m.manufacturerName }}</p>
+            <dl class="specs">
+              <div><dt>熱伝導率</dt><dd>{{ m.thermalConductivity ?? '-' }}</dd></div>
+              <div><dt>耐火性能</dt><dd>{{ m.fireResistance ?? '-' }}</dd></div>
+            </dl>
+            <div class="card-footer">
+              <span class="price">{{ m.price | currency: 'JPY' }}</span>
+              <button
+                type="button"
+                class="btn btn-outline"
+                (click)="addToCompare(m)"
+                [disabled]="compare.has(m.id) || compare.isFull()"
+              >
+                {{ compare.has(m.id) ? '追加済み' : '比較に追加' }}
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li class="state">条件に合う建材が見つかりませんでした</li>
+        }
+      </ul>
+    } @else if (!error()) {
+      <div class="state empty">左の検索条件を入力して「検索」を押してください</div>
+    }
+  </section>
+</div>
+
+<div class="compare-tray" [class.has-items]="compare.count() > 0">
+  <p class="compare-status">比較リスト: {{ compare.count() }} / {{ maxCompare }}</p>
+  @if (compare.count() > 0) {
+    <a routerLink="/compare" class="btn btn-accent">比較する</a>
+  }
+</div>

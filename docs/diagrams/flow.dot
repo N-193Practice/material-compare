@@ -1,0 +1,14 @@
+digraph Flow {
+  graph [rankdir=LR, fontname="Noto Sans CJK JP", pad=0.3, nodesep=0.5, ranksep=0.9];
+  node [shape=box, style="rounded,filled", fontname="Noto Sans CJK JP", fontsize=12, fillcolor="#e7eff1", color="#1f4e5f", penwidth=1.5, margin="0.2,0.12"];
+  edge [fontname="Noto Sans CJK JP", fontsize=10, color="#555555"];
+  S [label="SC-01\n建材検索\n/"]; C [label="SC-02\n建材比較\n/compare"];
+  D [label="SC-03\n建材詳細\n/materials/:id", style="rounded,filled,dashed", fillcolor="#f5f3ef"];
+  L [label="SC-04\nログイン\n/login", style="rounded,filled,dashed", fillcolor="#f5f3ef"];
+  F [label="SC-05\nお気に入り\n/favorites\n🔒要ログイン", style="rounded,filled,dashed", fillcolor="#f5f3ef"];
+  S -> C [label="比較する"]; C -> S [label="検索に戻る"];
+  S -> D [label="建材名クリック"]; D -> S [label="戻る"]; D -> C [label="比較に追加"];
+  S -> L [label="ログイン"]; L -> F [label="認証成功"]; D -> F [label="お気に入り登録\n(未ログイン時はSC-04へ)"];
+  F -> C [label="比較に追加"];
+  legend [shape=plaintext, style="", label=<<TABLE BORDER="0" CELLSPACING="4"><TR><TD BGCOLOR="#e7eff1" BORDER="1">　　</TD><TD ALIGN="LEFT">実装済み</TD><TD BGCOLOR="#f5f3ef" BORDER="1" STYLE="dashed">　　</TD><TD ALIGN="LEFT">実装予定</TD></TR></TABLE>>];
+}

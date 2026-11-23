@@ -1,0 +1,25 @@
+name: Stop environment
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 15 * * *" # 毎日 0:00 JST に自動停止（止め忘れ防止）
+
+env:
+  AWS_REGION: ap-northeast-1
+
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Stop EC2
+        run: |
+          aws ec2 stop-instances --instance-ids "${{ vars.INSTANCE_ID }}"
+          echo "🛑 Stopped. (S3/CloudFront のフロント画面は表示されますが、API は停止中です)" >> "$GITHUB_STEP_SUMMARY"

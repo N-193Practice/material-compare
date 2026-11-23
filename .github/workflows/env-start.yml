@@ -1,0 +1,35 @@
+name: Start environment
+
+# 面接前やデモの時だけ手動で起動する（Actions タブ → Run workflow）
+on:
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-northeast-1
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Start EC2
+        run: |
+          aws ec2 start-instances --instance-ids "${{ vars.INSTANCE_ID }}"
+          aws ec2 wait instance-status-ok --instance-ids "${{ vars.INSTANCE_ID }}"
+      - name: Wait for API
+        run: |
+          # コンテナは restart: unless-stopped で自動起動する。API が応答するまで最大5分待つ
+          for i in $(seq 1 30); do
+            if curl -fsS "${{ vars.SITE_URL }}/api/materials?size=1" > /dev/null; then
+              echo "✅ Ready: ${{ vars.SITE_URL }}" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "API did not become ready" && exit 1

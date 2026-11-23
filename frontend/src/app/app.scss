@@ -1,0 +1,9 @@
+.app-header { background: var(--color-primary); color: #fff; }
+.header-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+.logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; letter-spacing: 0.02em; }
+.logo-mark { width: 22px; height: 22px; border: 3px solid var(--color-accent); border-radius: 4px; transform: rotate(45deg) scale(0.8); }
+.nav { display: flex; gap: 4px; }
+.nav a { color: rgb(255 255 255 / 80%); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+.nav a:hover { background: rgb(255 255 255 / 10%); color: #fff; }
+.nav a.active { background: rgb(255 255 255 / 16%); color: #fff; font-weight: 600; }
+.badge { background: var(--color-accent); color: #fff; border-radius: 999px; font-size: 0.7rem; padding: 0 7px; line-height: 1.6; }
